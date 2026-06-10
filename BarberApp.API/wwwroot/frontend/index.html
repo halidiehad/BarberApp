@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BarberApp</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; color: #333; }
+
+        nav {
+            background: #1a1a2e;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        nav h1 { font-size: 22px; letter-spacing: 1px; }
+        nav div { display: flex; gap: 10px; align-items: center; }
+        #userInfo { color: #aaa; font-size: 14px; }
+
+        .btn {
+            padding: 8px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .btn-primary { background: #e94560; color: white; }
+        .btn-primary:hover { background: #c73652; }
+        .btn-secondary { background: #444; color: white; }
+        .btn-secondary:hover { background: #555; }
+        .btn-danger { background: #dc3545; color: white; }
+        .btn-danger:hover { background: #b02a37; }
+        .btn-small { padding: 5px 12px; font-size: 13px; }
+
+        .container { max-width: 900px; margin: 30px auto; padding: 0 20px; }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .card h2 { margin-bottom: 20px; font-size: 18px; color: #1a1a2e; }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-size: 14px; font-weight: 500; }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #e94560;
+        }
+
+        .tabs { display: flex; gap: 5px; margin-bottom: 20px; }
+        .tab {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #eee;
+            font-size: 14px;
+        }
+        .tab.active { background: #1a1a2e; color: white; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th { background: #f8f9fa; padding: 12px; text-align: left; font-weight: 600; border-bottom: 2px solid #dee2e6; }
+        td { padding: 12px; border-bottom: 1px solid #f0f2f5; }
+        tr:hover { background: #f8f9fa; }
+
+        .badge {
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .badge-pending { background: #fff3cd; color: #856404; }
+        .badge-confirmed { background: #d1e7dd; color: #0f5132; }
+        .badge-cancelled { background: #f8d7da; color: #842029; }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        .alert-error { background: #f8d7da; color: #842029; }
+        .alert-success { background: #d1e7dd; color: #0f5132; }
+
+        #authSection, #mainSection { display: none; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+        @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<nav>
+    <h1>✂️ BarberApp</h1>
+    <div>
+        <span id="userInfo"></span>
+        <button class="btn btn-secondary" id="logoutBtn" onclick="logout()" style="display:none">Logout</button>
+    </div>
+</nav>
+
+<div class="container">
+
+    <!-- AUTH SECTION -->
+    <div id="authSection">
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('login')">Login</button>
+            <button class="tab" onclick="showTab('register')">Register</button>
+        </div>
+
+        <div id="loginTab" class="card">
+            <h2>Login</h2>
+            <div id="loginAlert"></div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="loginEmail" placeholder="your@email.com">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginPassword" placeholder="••••••••">
+            </div>
+            <button class="btn btn-primary" onclick="login()">Login</button>
+        </div>
+
+        <div id="registerTab" class="card" style="display:none">
+            <h2>Register</h2>
+            <div id="registerAlert"></div>
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="regName" placeholder="John Doe">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="regEmail" placeholder="your@email.com">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="regPassword" placeholder="••••••••">
+            </div>
+            <div class="form-group">
+                <label>Role</label>
+                <select id="regRole">
+                    <option value="Customer">Customer</option>
+                    <option value="Admin">Admin</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" onclick="register()">Register</button>
+        </div>
+    </div>
+
+    <!-- MAIN SECTION -->
+    <div id="mainSection">
+
+        <!-- Book Appointment -->
+        <div class="card">
+            <h2>📅 Book an Appointment</h2>
+            <div id="bookAlert"></div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Barber</label>
+                    <select id="barberSelect"></select>
+                </div>
+                <div class="form-group">
+                    <label>Service</label>
+                    <select id="serviceSelect">
+                        <option value="Haircut">Haircut</option>
+                        <option value="Beard Trim">Beard Trim</option>
+                        <option value="Haircut + Beard">Haircut + Beard</option>
+                        <option value="Hair Wash">Hair Wash</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Date & Time</label>
+                <input type="datetime-local" id="appointmentDate">
+            </div>
+            <button class="btn btn-primary" onclick="bookAppointment()">Book Appointment</button>
+        </div>
+
+        <!-- My Appointments -->
+        <div class="card">
+            <h2>🗓️ My Appointments</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Barber</th>
+                        <th>Service</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="myAppointmentsTable">
+                    <tr><td colspan="5" style="text-align:center;color:#aaa">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Admin Panel -->
+        <div id="adminPanel" style="display:none">
+            <div class="card">
+                <h2>👨‍💼 Add Barber (Admin)</h2>
+                <div id="barberAlert"></div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="barberName" placeholder="John Smith">
+                    </div>
+                    <div class="form-group">
+                        <label>Specialization</label>
+                        <input type="text" id="barberSpec" placeholder="Classic cuts, Fades...">
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="addBarber()">Add Barber</button>
+            </div>
+
+            <div class="card">
+                <h2>📋 All Appointments (Admin)</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Barber</th>
+                            <th>Service</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="allAppointmentsTable">
+                        <tr><td colspan="6" style="text-align:center;color:#aaa">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const API = 'http://localhost:5059/api';
+    let token = localStorage.getItem('token');
+    let userRole = localStorage.getItem('role');
+    let userName = localStorage.getItem('userName');
+
+    // Init
+    if (token) {
+        showMain();
+    } else {
+        document.getElementById('authSection').style.display = 'block';
+    }
+
+    function showTab(tab) {
+        document.getElementById('loginTab').style.display = tab === 'login' ? 'block' : 'none';
+        document.getElementById('registerTab').style.display = tab === 'register' ? 'block' : 'none';
+        document.querySelectorAll('.tab').forEach((t, i) => {
+            t.classList.toggle('active', (tab === 'login' && i === 0) || (tab === 'register' && i === 1));
+        });
+    }
+
+    async function login() {
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+        try {
+            const res = await fetch(`${API}/Auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            if (!res.ok) { showAlert('loginAlert', 'Invalid email or password.', 'error'); return; }
+            const data = await res.json();
+            localStorage.setItem('token', data.token);
+            localStorage.setItem('role', data.role);
+            localStorage.setItem('userName', data.fullName);
+            token = data.token; userRole = data.role; userName = data.fullName;
+            showMain();
+        } catch { showAlert('loginAlert', 'Connection error.', 'error'); }
+    }
+
+    async function register() {
+        const body = {
+            fullName: document.getElementById('regName').value,
+            email: document.getElementById('regEmail').value,
+            password: document.getElementById('regPassword').value,
+            role: document.getElementById('regRole').value
+        };
+        try {
+            const res = await fetch(`${API}/Auth/register`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            if (!res.ok) { showAlert('registerAlert', 'Email already exists.', 'error'); return; }
+            showAlert('registerAlert', 'Registered! Please login.', 'success');
+            setTimeout(() => showTab('login'), 1500);
+        } catch { showAlert('registerAlert', 'Connection error.', 'error'); }
+    }
+
+    function logout() {
+        localStorage.clear();
+        token = null; userRole = null; userName = null;
+        document.getElementById('mainSection').style.display = 'none';
+        document.getElementById('authSection').style.display = 'block';
+        document.getElementById('logoutBtn').style.display = 'none';
+        document.getElementById('userInfo').textContent = '';
+    }
+
+    function showMain() {
+        document.getElementById('authSection').style.display = 'none';
+        document.getElementById('mainSection').style.display = 'block';
+        document.getElementById('logoutBtn').style.display = 'block';
+        document.getElementById('userInfo').textContent = `👤 ${userName} (${userRole})`;
+        if (userRole === 'Admin') {
+            document.getElementById('adminPanel').style.display = 'block';
+            loadAllAppointments();
+        }
+        loadBarbers();
+        loadMyAppointments();
+    }
+
+    async function loadBarbers() {
+        const res = await fetch(`${API}/Barbers`);
+        const barbers = await res.json();
+        const sel = document.getElementById('barberSelect');
+        sel.innerHTML = barbers.map(b => `<option value="${b.id}">${b.fullName} - ${b.specialization}</option>`).join('');
+    }
+
+    async function loadMyAppointments() {
+        const res = await fetch(`${API}/Appointments/my`, { headers: { Authorization: `Bearer ${token}` } });
+        const data = await res.json();
+        const tbody = document.getElementById('myAppointmentsTable');
+        if (!data.length) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#aaa">No appointments yet.</td></tr>'; return; }
+        tbody.innerHTML = data.map(a => `
+            <tr>
+                <td>${a.barberName}</td>
+                <td>${a.serviceType}</td>
+                <td>${new Date(a.appointmentDate).toLocaleString()}</td>
+                <td><span class="badge badge-${a.status.toLowerCase()}">${a.status}</span></td>
+                <td><button class="btn btn-danger btn-small" onclick="cancelAppointment(${a.id})">Cancel</button></td>
+            </tr>
+        `).join('');
+    }
+
+    async function loadAllAppointments() {
+        const res = await fetch(`${API}/Appointments`, { headers: { Authorization: `Bearer ${token}` } });
+        const data = await res.json();
+        const tbody = document.getElementById('allAppointmentsTable');
+        if (!data.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#aaa">No appointments.</td></tr>'; return; }
+        tbody.innerHTML = data.map(a => `
+            <tr>
+                <td>${a.userName}</td>
+                <td>${a.barberName}</td>
+                <td>${a.serviceType}</td>
+                <td>${new Date(a.appointmentDate).toLocaleString()}</td>
+                <td><span class="badge badge-${a.status.toLowerCase()}">${a.status}</span></td>
+                <td><button class="btn btn-danger btn-small" onclick="deleteAppointment(${a.id})">Delete</button></td>
+            </tr>
+        `).join('');
+    }
+
+    async function bookAppointment() {
+        const body = {
+            barberId: parseInt(document.getElementById('barberSelect').value),
+            serviceType: document.getElementById('serviceSelect').value,
+            appointmentDate: document.getElementById('appointmentDate').value
+        };
+        if (!body.appointmentDate) { showAlert('bookAlert', 'Please select a date.', 'error'); return; }
+        const res = await fetch(`${API}/Appointments`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify(body)
+        });
+        if (!res.ok) {
+            const err = await res.text();
+            showAlert('bookAlert', err, 'error'); return;
+        }
+        showAlert('bookAlert', 'Appointment booked!', 'success');
+        loadMyAppointments();
+        if (userRole === 'Admin') loadAllAppointments();
+    }
+
+    async function cancelAppointment(id) {
+        if (!confirm('Cancel this appointment?')) return;
+        await fetch(`${API}/Appointments/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ status: 'Cancelled', appointmentDate: new Date().toISOString(), serviceType: '' })
+        });
+        loadMyAppointments();
+    }
+
+    async function deleteAppointment(id) {
+        if (!confirm('Delete this appointment?')) return;
+        await fetch(`${API}/Appointments/${id}`, {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${token}` }
+        });
+        loadAllAppointments();
+    }
+
+    async function addBarber() {
+        const body = {
+            fullName: document.getElementById('barberName').value,
+            specialization: document.getElementById('barberSpec').value
+        };
+        if (!body.fullName) { showAlert('barberAlert', 'Please enter a name.', 'error'); return; }
+        const res = await fetch(`${API}/Barbers`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify(body)
+        });
+        if (!res.ok) { showAlert('barberAlert', 'Error adding barber.', 'error'); return; }
+        showAlert('barberAlert', 'Barber added!', 'success');
+        document.getElementById('barberName').value = '';
+        document.getElementById('barberSpec').value = '';
+        loadBarbers();
+    }
+
+    function showAlert(id, msg, type) {
+        const el = document.getElementById(id);
+        el.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+        setTimeout(() => el.innerHTML = '', 3000);
+    }
+</script>
+
+</body>
+</html>

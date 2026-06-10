@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="BarberApp.API/BarberApp.API.csproj" />
+  <Project Path="BarberApp.Tests/BarberApp.Tests.csproj" />
+</Solution>
